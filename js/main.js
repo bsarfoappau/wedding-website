@@ -1,5 +1,5 @@
 // ===== Edit these when details are ready =====
-const WEDDING = { date: null /* e.g. "2026-12-19T10:00:00" */, venue: "" };
+const WEDDING = { date: "2027-02-07T10:00:00", venue: "NewLife SDA Church, Assin Fosu" };
 // =============================================
 const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
@@ -16,7 +16,7 @@ if(page==='home'){
   if(WEDDING.venue)$('#wedding-venue').textContent=WEDDING.venue;
   if(WEDDING.date){
     const d=new Date(WEDDING.date);
-    $('#wedding-date').textContent=d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    $('#wedding-date').textContent=d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
     const box=$('#countdown');box.hidden=false;
     const tick=()=>{let s=Math.max(0,Math.floor((d-new Date())/1000));
       box.innerHTML=[['Days',86400],['Hours',3600],['Mins',60],['Secs',1]].map(([n,m])=>{const x=Math.floor(s/m);s-=x*m;return`<div><b>${x}</b>${n}</div>`}).join('')};
