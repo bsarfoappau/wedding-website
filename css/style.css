@@ -211,3 +211,32 @@ body{color:#fff}
 .ring figure:hover{border-color:var(--gold-l);box-shadow:0 0 0 2px var(--gold),0 0 38px rgba(230,185,77,.55),0 24px 50px rgba(0,0,0,.6);filter:brightness(1.12) saturate(1.1)!important}
 .ring figure:hover img{transform:scale(1.07)}
 .ring figure:hover::after{transform:translateX(120%)}
+
+
+/* RSVP cards: compact gold layout for three contacts */
+.rsvp-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:900px;gap:.75rem}
+.rsvp-card{padding:.7rem .65rem;border:1px solid var(--gold-l);background:linear-gradient(135deg,rgba(230,185,77,.96),rgba(200,146,26,.92));color:var(--navy);text-shadow:none;box-shadow:0 5px 14px rgba(0,0,0,.35)}
+.rsvp-card strong{font-size:1.05rem;line-height:1.15;color:var(--navy)}
+.rsvp-card span{font-size:.8rem;font-weight:600;color:var(--navy)}
+.rsvp-card:hover{background:linear-gradient(135deg,#f4d57e,var(--gold));border-color:#fff;color:var(--navy)}
+@media(max-width:700px){.rsvp-grid{grid-template-columns:1fr;max-width:360px;gap:.65rem}.rsvp-card{padding:.65rem}}
+
+
+/* RSVP cards: compact yellow three-column layout */
+.rsvp-grid{grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:960px;gap:.5rem;margin:1rem auto 0}
+.rsvp-card{min-width:0;padding:.55rem .45rem;border:1px solid #ffe78a;border-radius:7px;background:#f4c542;color:var(--navy);text-shadow:none;box-shadow:0 4px 10px rgba(0,0,0,.3)}
+.rsvp-card strong{font-size:.92rem;line-height:1.1;color:var(--navy);white-space:nowrap}
+.rsvp-card span{font-size:.72rem;line-height:1.2;font-weight:600;color:var(--navy);white-space:nowrap}
+.rsvp-card:hover{background:#ffd95a;border-color:#fff}
+@media(max-width:700px){.rsvp-grid{grid-template-columns:1fr;max-width:360px;gap:.6rem}.rsvp-card{padding:.6rem .5rem}.rsvp-card strong{font-size:1rem}.rsvp-card span{font-size:.8rem}}
+
+/* RSVP names as compact inline pill buttons */
+.rsvp-grid{display:flex;flex-wrap:nowrap;justify-content:center;align-items:center;gap:.65rem;width:100%;max-width:none;margin:1rem auto 0;overflow:visible}
+.rsvp-card{display:inline-flex;flex:0 1 auto;width:max-content;min-width:0;max-width:none;align-items:center;justify-content:center;padding:.5rem 1rem;border:2px solid #ffe78a;border-radius:999px;background:#f4c542;color:var(--navy)!important;text-shadow:none;box-shadow:0 4px 10px rgba(0,0,0,.3);transition:transform .2s,background .2s,border-color .2s}
+.rsvp-card strong{font-size:clamp(.72rem,1.35vw,1rem);line-height:1;white-space:nowrap;color:var(--navy)!important}
+.rsvp-card span{display:none}
+.rsvp-card:hover{transform:translateY(-2px);background:#ffd95a;border-color:#fff;color:var(--navy)!important}
+.verse-rotator{min-height:5.5rem;display:flex;align-items:center;justify-content:center}
+.verse-rotator p{opacity:.15;transform:translateY(6px);transition:opacity .45s ease,transform .45s ease}
+.verse-rotator.show p{opacity:1;transform:translateY(0)}
+@media(max-width:700px){.rsvp-grid{flex-wrap:wrap;gap:.5rem}.rsvp-card{padding:.5rem .8rem}.rsvp-card strong{font-size:.8rem}.verse-rotator{min-height:7rem}}

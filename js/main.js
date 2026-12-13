@@ -3,6 +3,7 @@ const WEDDING = { date: "2027-02-07T10:00:00", venue: "NewLife SDA Church, Assin
 // =============================================
 const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
+document.querySelectorAll('[data-current-year]').forEach(el=>{el.textContent=String(new Date().getFullYear())});
 document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.p===page)a.classList.add('active')});
 // Finds each image whatever its extension (png, jpg, jpeg, webp)
 document.querySelectorAll('img[data-base]').forEach(img=>{
@@ -72,4 +73,22 @@ if(page==='programme'){
     st.textContent='Download started. Check your Downloads folder.';
     btn.disabled=false;setTimeout(()=>st.textContent='',5000);
   };
+}
+
+
+// Rotating wedding verses
+if(page==='home'){
+  const verseBox=$('#verse-rotator');
+  const verses=[
+    '<p><strong>Matt. 19:6</strong> &ldquo;So they are no longer two, but one flesh. Therefore what God has joined together, let no one separate.&rdquo;</p>',
+    '<p><strong>1 Corinthians 13:4-7</strong> &ldquo;Love is patient, love is kind. It does not envy, it does not boast, it is not proud. It always protects, always trusts, always hopes, always perseveres.&rdquo;</p>',
+    '<p><strong>Genesis 2:24</strong> &ldquo;That is why a man leaves his father and mother and is united to his wife, and they become one flesh.&rdquo;</p>'
+  ];
+  let verseIndex=0;
+  const showVerse=()=>{
+    verseBox.classList.remove('show');
+    setTimeout(()=>{verseBox.innerHTML=verses[verseIndex];verseBox.classList.add('show');verseIndex=(verseIndex+1)%verses.length},220);
+  };
+  showVerse();
+  setInterval(showVerse,7000);
 }
