@@ -5,9 +5,9 @@ const $=s=>document.querySelector(s);
 const page=document.body.dataset.page;
 document.querySelectorAll('[data-current-year]').forEach(el=>{el.textContent=String(new Date().getFullYear())});
 document.querySelectorAll('.nav a').forEach(a=>{if(a.dataset.p===page)a.classList.add('active')});
-// Finds each image whatever its extension (png, jpg, jpeg, webp)
+// Finds each image, preferring the converted WebP files
 document.querySelectorAll('img[data-base]').forEach(img=>{
-  const exts=['png','jpg','jpeg','webp','PNG','JPG','JPEG'];let i=0;
+  const exts=['webp','png','jpg','jpeg','WEBP','PNG','JPG','JPEG'];let i=0;
   const tryNext=()=>{if(i>=exts.length){img.classList.add('missing');return}img.src=img.dataset.base+'.'+exts[i++]};
   img.onerror=tryNext;tryNext();
 });
@@ -25,7 +25,7 @@ if(page==='home'){
   }
   const ring=$('#ring'),figs=[...ring.children],n=figs.length,dots=$('#dots'),count=$('#count'),lb=$('#lightbox'),lbi=lb.querySelector('img');
   const calm=false; // auto-rotate always on
-  let pos=0,target=0,R=0,w=0,raf=0,timer=0,hover=false,moved=0,sx=0,sp=0,down=false;
+  let pos=0,target=0,R=0,w=0,raf=0,timer=0,hover=false,moved=0,sx=0,sp=0,down=false,lastFrame=0;
   const mod=(a,b)=>((a%b)+b)%b,off=i=>mod(i-pos+n/2,n)-n/2;
   figs.forEach((_,i)=>{const b=document.createElement('button');b.setAttribute('aria-label','Photo '+(i+1));b.onclick=()=>goTo(i);dots.appendChild(b)});
   function layout(){const W=ring.clientWidth;w=Math.min(250,W*.44);const h=w*1.28;ring.style.height=(h+50)+'px';R=Math.min(w*1.45,W*.5);
@@ -40,10 +40,10 @@ if(page==='home'){
     figs.forEach((f,i)=>f.classList.toggle('on',i===best));
     [...dots.children].forEach((b,i)=>b.classList.toggle('on',i===best));
     count.textContent=String(best+1).padStart(2,'0')+' / '+String(n).padStart(2,'0')}
-  function tick(){const d=target-pos;if(Math.abs(d)<.002||calm){pos=target;render();raf=0;return}pos+=d*.06;render();raf=requestAnimationFrame(tick)}
-  const run=()=>{if(!raf)raf=requestAnimationFrame(tick)};
-  function auto(){clearInterval(timer);if(!calm&&!hover)timer=setInterval(()=>{target=Math.round(target)+1;run()},2000)}
-  function go(k){target=Math.round(target)+k;run();auto()}
+  function tick(now){const d=target-pos;if(Math.abs(d)<.001||calm){pos=target;render();raf=0;lastFrame=0;return}const dt=Math.min(32,lastFrame?now-lastFrame:16);lastFrame=now;pos+=d*(1-Math.exp(-dt/220));render();raf=requestAnimationFrame(tick)}
+  const run=()=>{if(!raf){lastFrame=0;raf=requestAnimationFrame(tick)}};
+  function auto(){clearInterval(timer);if(!calm)timer=setInterval(()=>{target+=1;run()},2000)}
+  function go(k){target+=k;run();auto()}
   function goTo(i){const T=Math.round(target);target=T+mod(i-T+n/2,n)-n/2;run();auto()}
   $('#next').onclick=()=>go(1);$('#prev').onclick=()=>go(-1);
   ring.addEventListener('keydown',e=>{if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)});
@@ -57,12 +57,12 @@ if(page==='home'){
   figs.forEach((f,i)=>f.onclick=()=>{if(moved>6)return;if(f.classList.contains('on'))showLightboxPhoto(i);else goTo(i)});
   $('#lightbox-prev').onclick=e=>{e.stopPropagation();stepLightbox(-1)};
   $('#lightbox-next').onclick=e=>{e.stopPropagation();stepLightbox(1)};
-  lbi.onclick=e=>e.stopPropagation();
+  lbi.onclick=e=>{e.stopPropagation();closeLightbox()};
   lb.onclick=closeLightbox;
   lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight')stepLightbox(1);if(e.key==='ArrowLeft')stepLightbox(-1);if(e.key==='Escape')closeLightbox()});
   lb.addEventListener('touchstart',e=>{lightboxStartX=e.changedTouches[0].clientX},{passive:true});
   lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-lightboxStartX;if(Math.abs(dx)>40)stepLightbox(dx<0?1:-1)},{passive:true});
-  const stage=$('.stage');stage.onmouseenter=()=>{hover=true;clearInterval(timer)};stage.onmouseleave=()=>{hover=false;auto()};
+  const stage=$('.stage');stage.onmouseenter=()=>{hover=true;auto()};stage.onmouseleave=()=>{hover=false;auto()};
   addEventListener('resize',()=>{layout();render()});
   layout();render();auto();
 }
