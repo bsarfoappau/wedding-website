@@ -50,12 +50,33 @@ if(page==='home'){
   ring.addEventListener('pointerdown',e=>{down=true;moved=0;sx=e.clientX;sp=pos;target=pos});
   addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-sx;moved=Math.max(moved,Math.abs(dx));if(moved>6){pos=target=sp-dx/(w*.75);render()}});
   addEventListener('pointerup',()=>{if(!down)return;down=false;if(moved>6){target=Math.round(target);run()}});
-  figs.forEach((f,i)=>f.onclick=()=>{if(moved>6)return;if(f.classList.contains('on')){const im=f.querySelector('img');if(im.classList.contains('missing'))return;lbi.src=im.src;lb.classList.add('open')}else goTo(i)});
-  lb.onclick=()=>lb.classList.remove('open');
+  let lightboxIndex=0,lightboxStartX=0;
+  const showLightboxPhoto=i=>{lightboxIndex=mod(i,n);const im=figs[lightboxIndex].querySelector('img');if(im.classList.contains('missing'))return;lbi.src=im.src;goTo(lightboxIndex);lb.classList.add('open')};
+  const closeLightbox=()=>lb.classList.remove('open');
+  const stepLightbox=delta=>showLightboxPhoto(lightboxIndex+delta);
+  figs.forEach((f,i)=>f.onclick=()=>{if(moved>6)return;if(f.classList.contains('on'))showLightboxPhoto(i);else goTo(i)});
+  $('#lightbox-prev').onclick=e=>{e.stopPropagation();stepLightbox(-1)};
+  $('#lightbox-next').onclick=e=>{e.stopPropagation();stepLightbox(1)};
+  lbi.onclick=e=>e.stopPropagation();
+  lb.onclick=closeLightbox;
+  lb.addEventListener('keydown',e=>{if(e.key==='ArrowRight')stepLightbox(1);if(e.key==='ArrowLeft')stepLightbox(-1);if(e.key==='Escape')closeLightbox()});
+  lb.addEventListener('touchstart',e=>{lightboxStartX=e.changedTouches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-lightboxStartX;if(Math.abs(dx)>40)stepLightbox(dx<0?1:-1)},{passive:true});
   const stage=$('.stage');stage.onmouseenter=()=>{hover=true;clearInterval(timer)};stage.onmouseleave=()=>{hover=false;auto()};
   addEventListener('resize',()=>{layout();render()});
   layout();render();auto();
 }
+document.querySelectorAll('.rsvp-name').forEach(button=>button.onclick=()=>{
+  const card=button.closest('.rsvp-card');
+  document.querySelectorAll('.rsvp-card.open').forEach(other=>{if(other!==card){other.classList.remove('open');other.querySelector('.rsvp-name').setAttribute('aria-expanded','false')}});
+  const open=card.classList.toggle('open');
+  button.setAttribute('aria-expanded',String(open));
+});
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.rsvp-card')){
+    document.querySelectorAll('.rsvp-card.open').forEach(card=>{card.classList.remove('open');card.querySelector('.rsvp-name').setAttribute('aria-expanded','false')});
+  }
+});
 document.querySelectorAll('.copy').forEach(b=>b.onclick=async()=>{
   try{await navigator.clipboard.writeText($('#'+b.dataset.target).textContent.trim());b.textContent='Copied!';setTimeout(()=>b.textContent='Copy',1500)}catch(e){}
 });
