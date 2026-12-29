@@ -25,11 +25,11 @@ if(page==='home'){
   }
   const ring=$('#ring'),dots=$('#dots'),count=$('#count'),lb=$('#lightbox'),lbi=lb.querySelector('img');
   const calm=false; // auto-rotate always on
-  const imageExtensions=['webp','png','jpg','jpeg','WEBP','PNG','JPG','JPEG'];
+  const imageExtensions=['webp','png','jpg','jpeg'];
   const findImage=base=>new Promise(resolve=>{const probe=new Image();let i=0;const next=()=>{if(i>=imageExtensions.length){resolve(null);return}probe.src=base+'.'+imageExtensions[i++]};probe.onload=()=>resolve(probe.src);probe.onerror=next;next()});
   const buildGallery=async()=>{
     const found=[];
-    for(let i=1;i<=100;i++){const src=await findImage('images/photo'+i);if(src)found.push({number:i,src})}
+    for(let i=1;;i++){const src=await findImage('images/photo'+i);if(!src)break;found.push({number:i,src})}
     if(!found.length){count.textContent='No photos available';return}
     ring.innerHTML=found.map(photo=>`<figure><img src="${photo.src}" alt="Photoshoot ${photo.number}" draggable="false"></figure>`).join('');
     const figs=[...ring.children],n=figs.length;
